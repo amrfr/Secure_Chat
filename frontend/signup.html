@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Create account | Secure Chat</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f766e%27/%3E%3Cpath d=%27M8 10h16v9H15l-5 4v-4H8z%27 fill=%27white%27/%3E%3C/svg%3E">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-main">
+    <div class="auth-top">
+      <span class="wordmark">Secure Chat</span>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"></button>
+    </div>
+
+    <!-- SIGNUP FORM: used by js/signup.js -->
+    <main class="auth-form">
+      <h1>Create your account</h1>
+      <p class="subtitle">Choose a password you don't use anywhere else.</p>
+
+      <form id="signup-form" novalidate>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username" maxlength="20" aria-describedby="username-hint" autofocus required>
+          <small class="hint" id="username-hint">3 to 20 characters: letters, numbers and underscore (_) only.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="new-password" maxlength="64" aria-describedby="strength-text strength-feedback password-hint" required>
+          <!-- js/signup.js fills this checklist: one <li> per rule, class "met" when satisfied -->
+          <ul id="strength-feedback" class="strength-feedback"></ul>
+          <small class="hint" id="password-hint">Use 12 or more characters for a strong password.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password">Confirm password</label>
+          <input type="password" id="confirm-password" name="confirm-password" autocomplete="new-password" maxlength="64" required>
+          <label class="show-password"><input type="checkbox" id="show-password"> Show passwords</label>
+        </div>
+
+        <p id="form-message" class="form-message" role="alert"></p>
+
+        <button type="submit" class="btn btn-primary">Create account</button>
+      </form>
+
+      <p class="switch-link">Already have an account? <a href="index.html">Log in</a></p>
+    </main>
+  </div>
+
+  <!-- PASSWORD STRENGTH METER = the key.
+       js/signup.js:
+         1. adds the class "cut" to one tooth for every rule that is met (the key gets more teeth)
+         2. adds ONE class to #strength-meter: "weak", "medium" or "strong" (the key changes colour)
+         3. writes the text in #strength-text -->
+  <aside class="auth-panel">
+    <div id="strength-meter" class="strength-meter">
+    <svg id="key" class="key " viewBox="12 0 388 130" aria-hidden="true">
+      <circle class="key-body" cx="56" cy="59" r="44"/>
+      <circle class="key-hole" cx="56" cy="59" r="16"/>
+      <path class="key-body" d="M96 46H376L392 59L376 72H96Z"/>
+      <rect class="tooth t1" x="150" y="72" width="30" height="20" rx="2"/>
+      <rect class="tooth t2" x="200" y="72" width="30" height="34" rx="2"/>
+      <rect class="tooth t3" x="250" y="72" width="30" height="14" rx="2"/>
+      <rect class="tooth t4" x="300" y="72" width="30" height="28" rx="2"/>
+      <rect class="tooth t5" x="350" y="72" width="30" height="22" rx="2"/>
+    </svg>
+      <p id="strength-text" class="strength-text" aria-live="polite">No password yet</p>
+      <p class="strength-hint">Each rule you meet adds a tooth. Length makes it strong.</p>
+    </div>
+  </aside>
+
+  <script src="js/signup.js"></script>
+</body>
+</html>
