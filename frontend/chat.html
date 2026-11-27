@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Chat | Secure Chat</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f766e%27/%3E%3Cpath d=%27M8 10h16v9H15l-5 4v-4H8z%27 fill=%27white%27/%3E%3C/svg%3E">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="chat-page">
+
+  <div class="chat-layout">
+
+    <!-- SIDEBAR: the current user and the member list are filled in by js/chat.js.
+         Milestone 3 idea: show items depending on the user's role (RBAC). -->
+    <aside class="sidebar" aria-label="Members and account">
+      <span class="wordmark">Secure Chat</span>
+
+      <p class="current-user">Logged in as <strong id="current-user">guest</strong></p>
+
+      <h3>Members <span id="user-count"></span></h3>
+      <ul id="user-list" class="user-list">
+        <!-- Filled by js/chat.js (GET /api/users) -->
+      </ul>
+
+      <div class="sidebar-actions">
+        <button id="logout-btn" class="btn btn-secondary" type="button">Log out</button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"></button>
+      </div>
+    </aside>
+
+    <!-- MAIN CHAT AREA -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <h1>General</h1>
+        <span id="status" class="status" role="status">Loading messages...</span>
+      </header>
+
+      <!-- Messages are added here by js/chat.js (uses GET /api/messages) -->
+      <section id="messages" class="messages" aria-live="polite" aria-label="Messages"></section>
+
+      <!-- Sending uses POST /api/messages -->
+      <form id="message-form" class="message-form">
+        <label for="message-input" class="visually-hidden">Message</label>
+        <input type="text" id="message-input" placeholder="Write a message" maxlength="500" autocomplete="off" required>
+        <span id="char-count" class="char-count" aria-hidden="true">0/500</span>
+        <button id="send-btn" type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </main>
+
+  </div>
+
+  <script src="js/chat.js"></script>
+</body>
+</html>
