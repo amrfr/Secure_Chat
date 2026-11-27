@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Log in | Secure Chat</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f766e%27/%3E%3Cpath d=%27M8 10h16v9H15l-5 4v-4H8z%27 fill=%27white%27/%3E%3C/svg%3E">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-main">
+    <div class="auth-top">
+      <span class="wordmark">Secure Chat</span>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme"></button>
+    </div>
+
+    <!-- LOGIN FORM
+         The ids (login-form, username, password, form-message) are used by js/login.js.
+         If you rename them, rename them in the JS file too. -->
+    <main class="auth-form">
+      <h1>Log in</h1>
+      <p class="subtitle">Enter the username and password you signed up with.</p>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username" maxlength="50" autofocus required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" maxlength="64" required>
+          <label class="show-password"><input type="checkbox" id="show-password"> Show password</label>
+        </div>
+
+        <!-- Error / success messages are written here by JavaScript -->
+        <p id="form-message" class="form-message" role="alert"></p>
+
+        <button type="submit" class="btn btn-primary">Log in</button>
+      </form>
+
+      <p class="switch-link">New here? <a href="signup.html">Create an account</a></p>
+    </main>
+  </div>
+
+  <!-- The key: its teeth grow once when the page opens. A wrong password shakes it,
+       a correct one slides it into the lock (js/login.js). -->
+  <aside class="auth-panel">
+    <svg id="key" class="key key-intro" viewBox="12 0 388 130" role="img" aria-label="A brass key">
+      <circle class="key-body" cx="56" cy="59" r="44"/>
+      <circle class="key-hole" cx="56" cy="59" r="16"/>
+      <path class="key-body" d="M96 46H376L392 59L376 72H96Z"/>
+      <rect class="tooth t1 cut" x="150" y="72" width="30" height="20" rx="2"/>
+      <rect class="tooth t2 cut" x="200" y="72" width="30" height="34" rx="2"/>
+      <rect class="tooth t3 cut" x="250" y="72" width="30" height="14" rx="2"/>
+      <rect class="tooth t4 cut" x="300" y="72" width="30" height="28" rx="2"/>
+      <rect class="tooth t5 cut" x="350" y="72" width="30" height="22" rx="2"/>
+    </svg>
+    <p class="panel-note">Your password is hashed before it is stored, so it can't be read back.</p>
+  </aside>
+
+  <script src="js/login.js"></script>
+</body>
+</html>
