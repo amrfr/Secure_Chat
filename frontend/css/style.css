@@ -1,0 +1,337 @@
+/*
+ * style.css
+ * ------------------------------------------------------------
+ * Design idea: a KEY. Secure Chat is about locks, so the one memorable element is a
+ * brass key whose teeth grow as the password meets each rule (signup page).
+ * Everything else is quiet: flat paper, ink text, thin lines, no shadows, no cards.
+ *
+ * Colours: steel paper, ink, brass (the key), oxide red / amber / patina green (strength).
+ * Type:    Young Serif for headings, Hanken Grotesk for everything else (files in /fonts).
+ *
+ * Change the variables in section 1 and the whole app (light AND dark) changes.
+ * Sections: 1 variables  2 fonts and base  3 auth pages  4 forms and buttons
+ *           5 the key and strength meter  6 chat page  7 small screens  8 accessibility
+ */
+
+/* ---------- 1. Theme variables ---------- */
+:root {
+  --color-bg: #e9edf0;           /* steel paper */
+  --color-surface: #f6f8f9;      /* composer, input fields */
+  --color-surface-2: #dde3e8;    /* hover rows */
+  --color-primary: #14202b;      /* ink: buttons */
+  --color-primary-dark: #2b4156;
+  --color-on-primary: #ffffff;   /* text on a primary button */
+  --color-accent: #946a10;       /* brass: focus rings, your own messages */
+  --color-text: #14202b;
+  --color-muted: #4a5865;
+  --color-border: #b3bec7;       /* decorative lines */
+  --color-field-border: #76858f; /* edge of an input: must be clearly visible (3:1) */
+  --color-error: #b3261e;
+  --color-success: #2a7358;
+
+  --color-sidebar: #14202b;      /* chat sidebar */
+  --color-sidebar-text: #e8ecef;
+  --color-sidebar-muted: #9fb0bd;
+
+  /* Password strength colours (also the colour of the key) */
+  --color-weak: #b3261e;
+  --color-medium: #8a5a00;
+  --color-strong: #2a7358;
+
+  /* The dark panel that holds the key (dark in both themes) */
+  --panel-bg: #14202b;
+  --panel-text: #e8ecef;
+  --panel-muted: #9fb0bd;
+  --key-empty: #6f8090;
+  --key-weak: #ff8a7a;
+  --key-medium: #e3a63a;
+  --key-strong: #5fd1a4;
+
+  --radius-field: 6px;           /* inputs and buttons */
+  --font-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Dark theme: theme.js sets data-theme="dark" on <html>. Only the variables change. */
+:root[data-theme="dark"] {
+  --color-bg: #0e151c;
+  --color-surface: #151f29;
+  --color-surface-2: #1c2935;
+  --color-primary: #dfe6ec;
+  --color-primary-dark: #ffffff;
+  --color-on-primary: #0e151c;
+  --color-accent: #e3a63a;
+  --color-text: #e8ecef;
+  --color-muted: #a3b2be;
+  --color-border: #2f3f4e;
+  --color-field-border: #627689;
+  --color-error: #ff8a7a;
+  --color-success: #5fd1a4;
+  --color-sidebar: #0a1016;
+  --color-weak: #ff8a7a;
+  --color-medium: #e3a63a;
+  --color-strong: #5fd1a4;
+  --panel-bg: #182430;
+  color-scheme: dark;
+}
+
+/* ---------- 2. Fonts and base ---------- */
+@font-face {
+  font-family: "Young Serif";
+  src: url("../fonts/young-serif-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("../fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+h1, h2, h3 { margin: 0; font-weight: 400; }
+h1 { font-family: var(--font-display); font-size: 2.4rem; line-height: 1.1; letter-spacing: -0.01em; }
+
+a { color: var(--color-text); font-weight: 600; text-underline-offset: 3px; }
+a:hover { color: var(--color-accent); }
+
+/* The wordmark: the name in the display face, with a small brass ring that echoes the key */
+.wordmark { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--font-display); font-size: 1.2rem; }
+.wordmark::before { content: ""; width: 0.9rem; height: 0.9rem; border: 3px solid var(--color-accent); border-radius: 50%; }
+
+.theme-toggle {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--color-text); }
+
+/* ---------- 3. Login / signup pages ---------- */
+/* Two halves: the form on flat paper (left), the dark panel with the key (right). */
+.auth-page { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+
+.auth-main { display: flex; flex-direction: column; padding: 1.5rem clamp(1.5rem, 6vw, 5.5rem) 1.5rem; }
+.auth-top { display: flex; justify-content: space-between; align-items: center; }
+
+.auth-form { width: 100%; max-width: 25rem; margin: auto 0; padding-top: 1.4rem; }
+.auth-form h1 { margin-bottom: 0.5rem; }
+.subtitle { margin: 0 0 1.25rem; color: var(--color-muted); }
+.switch-link { margin: 1.25rem 0 0; color: var(--color-muted); }
+
+.auth-panel {
+  background: var(--panel-bg);
+  color: var(--panel-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem clamp(2rem, 5vw, 5rem);
+}
+.panel-note { max-width: 24rem; margin: 2rem 0 0; color: var(--panel-muted); }
+
+/* ---------- 4. Forms and buttons ---------- */
+.form-group { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+label { font-weight: 600; font-size: 0.95rem; }
+
+input[type="text"],
+input[type="password"] {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-field);
+  font: inherit;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+input[type="text"]:hover,
+input[type="password"]:hover { border-color: var(--color-muted); }
+input:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; border-color: var(--color-text); }
+
+/* Invalid input: red border (the class is added by login.js / signup.js) */
+input.invalid { border-color: var(--color-error); border-width: 2px; }
+
+.hint { color: var(--color-muted); font-size: 0.85rem; }
+
+.show-password { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; font-size: 0.9rem; color: var(--color-muted); cursor: pointer; }
+
+/* Messages from the server. The coloured rule on the left shows the kind (error or success) without relying on colour alone. */
+.form-message { min-height: 1.5rem; margin: 0 0 1rem; font-weight: 600; }
+.form-message.error,
+.form-message.success { padding-left: 0.75rem; border-left: 3px solid; }
+.form-message.error { color: var(--color-error); }
+.form-message.success { color: var(--color-success); }
+
+.btn {
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+  padding: 0.75rem 1.25rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn-primary:hover:not(:disabled) { background: var(--color-primary-dark); }
+.auth-form .btn-primary { width: 100%; }
+.btn-secondary { background: transparent; color: var(--color-sidebar-text); border-color: rgba(232, 236, 239, 0.45); }
+.btn-secondary:hover { border-color: var(--color-sidebar-text); }
+
+/* ---------- 5. The key and the strength meter ---------- */
+/* The key is an SVG. Its colour is the variable --key-metal. Each tooth grows when
+   signup.js adds the class "cut" to it (one tooth per password rule that is met). */
+.key { display: block; width: 100%; max-width: 27rem; height: auto; overflow: visible; }
+.key-body { fill: var(--key-metal, var(--key-empty)); transition: fill 0.25s; }
+.key-hole { fill: var(--panel-bg); }
+
+.tooth { fill: var(--key-metal, var(--key-empty)); transition: fill 0.25s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+         transform-box: fill-box; transform-origin: top; transform: scaleY(0.12); }
+.tooth.cut { transform: scaleY(1); }
+
+/* The colour is set on the meter and inherited by the key (do NOT set --key-metal on .key itself) */
+.key-intro { --key-metal: var(--key-medium); }        /* login page: a brass key */
+.strength-meter.weak   { --key-metal: var(--key-weak); }
+.strength-meter.medium { --key-metal: var(--key-medium); }
+.strength-meter.strong { --key-metal: var(--key-strong); }
+
+.strength-text { margin: 1.75rem 0 0.35rem; font-family: var(--font-display); font-size: 1.6rem; line-height: 1.2; }
+.strength-hint { margin: 0; max-width: 24rem; color: var(--panel-muted); }
+
+/* Rule checklist under the password field: signup.js adds "met" to rules that are satisfied */
+.strength-feedback { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.15rem; font-size: 0.9rem; }
+.strength-feedback li { color: var(--color-muted); padding-left: 1.6rem; position: relative; }
+.strength-feedback li::before { content: "\25CB"; position: absolute; left: 0.1rem; }           /* empty circle */
+.strength-feedback li.met { color: var(--color-success); }
+.strength-feedback li.met::before { content: "\2713"; font-weight: 800; }                       /* check mark */
+.strength-feedback li.problem { color: var(--color-error); font-weight: 600; }
+.strength-feedback li.problem::before { content: "\2717"; font-weight: 800; }                   /* cross */
+
+/* One page-load moment (login page): the key cuts its teeth one after another */
+@keyframes grow-tooth { from { transform: scaleY(0.12); } to { transform: scaleY(1); } }
+.key-intro .tooth { animation: grow-tooth 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.key-intro .t1 { animation-delay: 0.25s; }
+.key-intro .t2 { animation-delay: 0.4s; }
+.key-intro .t3 { animation-delay: 0.55s; }
+.key-intro .t4 { animation-delay: 0.7s; }
+.key-intro .t5 { animation-delay: 0.85s; }
+
+/* Motion that answers the person's action: a wrong password shakes the key,
+   a correct one slides the key into the lock before the chat opens. */
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@keyframes insert { to { transform: translateX(3rem); opacity: 0.2; } }
+.key.shake { animation: shake 0.4s; }
+.key.insert { animation: insert 0.45s ease-in forwards; }
+
+/* ---------- 6. Chat page ---------- */
+.chat-layout { display: grid; grid-template-columns: 250px 1fr; height: 100vh; height: 100dvh; }
+
+.sidebar { background: var(--color-sidebar); color: var(--color-sidebar-text); padding: 1.5rem 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; min-height: 0; }
+
+.current-user { margin: 0; font-size: 0.85rem; color: var(--color-sidebar-muted); line-height: 1.3; }
+.current-user strong { display: block; font-size: 1.05rem; color: var(--color-sidebar-text); }
+
+.sidebar h3 { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; color: var(--color-sidebar-muted); border-bottom: 1px solid rgba(232, 236, 239, 0.18); padding-bottom: 0.4rem; margin: 0; }
+
+.user-list { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; margin-top: -0.5rem; }
+.user-item { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.45rem 0; }
+.user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-item.me .user-name { font-weight: 700; }
+.user-item.me .user-name::after { content: " (you)"; font-weight: 400; color: var(--color-sidebar-muted); }
+/* Role in words, with a dot for staff: filled = admin, hollow = moderator */
+.user-role { font-size: 0.85rem; color: var(--color-sidebar-muted); }
+.role-admin::before,
+.role-moderator::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.4rem; border: 2px solid var(--key-medium); border-radius: 50%; }
+.role-admin::before { background: var(--key-medium); }
+
+.sidebar-actions { display: flex; gap: 0.5rem; }
+.sidebar-actions .btn { flex: 1; }
+.sidebar-actions .theme-toggle { color: var(--color-sidebar-text); border-color: rgba(232, 236, 239, 0.45); }
+
+.chat-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--color-bg); }
+
+.chat-header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1.1rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--color-border); }
+.chat-header h1 { font-size: 1.5rem; }
+.status { font-size: 0.85rem; color: var(--color-muted); }
+.status.error { color: var(--color-error); font-weight: 600; }
+
+/* The conversation is a log, not a set of bubbles: time | name + text. */
+.messages { flex: 1; overflow-y: auto; padding: 1.25rem clamp(1rem, 4vw, 3rem); }
+.messages > * { max-width: 46rem; }
+
+.day-separator { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0 0.75rem; font-size: 0.85rem; font-weight: 600; color: var(--color-muted); }
+.day-separator::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+
+.message { display: grid; grid-template-columns: 3.75rem 1fr; gap: 0.5rem; margin-top: 0.9rem; }
+.message.continued { margin-top: 0; }                         /* no gap: the brass rule of your own messages stays unbroken */
+.message.continued .message-text { padding-top: 0.2rem; }
+.message-time { padding-top: 0.2rem; font-size: 0.78rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.message.continued .message-time { opacity: 0; }
+.message.continued:hover .message-time { opacity: 1; }
+
+.message-body { min-width: 0; padding-left: 0.85rem; border-left: 3px solid transparent; }
+.message.mine .message-body { border-left-color: var(--color-accent); }   /* brass rule = this is yours */
+.message-author { margin: 0; font-weight: 700; }
+.message-text { margin: 0; max-width: 68ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.empty-state { margin: 3rem 0; color: var(--color-muted); }
+
+.message-form { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem clamp(1rem, 4vw, 3rem); border-top: 1px solid var(--color-border); }
+.message-form input { flex: 1; }
+.char-count { min-width: 3.4rem; text-align: right; font-size: 0.8rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.char-count.warn { color: var(--color-error); font-weight: 700; }
+
+/* ---------- 7. Small screens ---------- */
+@media (max-width: 800px) {
+  /* The key panel moves under the top bar and gets smaller */
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-main { display: contents; }
+  .auth-top { order: 0; padding: 1.25rem 1.5rem 0.5rem; }
+  .auth-panel { order: 1; padding: 1.25rem 1.5rem; }
+  .auth-form { order: 2; margin: 0; padding: 1.75rem 1.5rem 2.5rem; max-width: 32rem; }
+  .key { max-width: 12rem; }
+  .strength-text { margin-top: 0.75rem; font-size: 1.25rem; }
+  .strength-hint, .panel-note { display: none; }
+  h1 { font-size: 2rem; }
+}
+
+/* On phones the sidebar becomes a compact top bar: the member list is hidden,
+   but the current user, the theme switch and the Log out button stay reachable. */
+@media (max-width: 700px) {
+  .chat-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.7rem 1rem; }
+  .sidebar h3, .sidebar .user-list, .sidebar .wordmark { display: none; }
+  .sidebar-actions .btn { flex: none; padding: 0.4rem 0.9rem; }
+  .message { grid-template-columns: 3rem 1fr; }
+  .char-count { display: none; }
+}
+
+/* ---------- 8. Accessibility helpers ---------- */
+/* Text for screen readers only (for example the label of the message box) */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Visible keyboard focus for buttons and links (inputs already have one) */
+.btn:focus-visible,
+.theme-toggle:focus-visible,
+a:focus-visible,
+.show-password input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* Respect users who ask their system for less motion */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
