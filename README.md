@@ -2,8 +2,7 @@
 
 KH4021SCN Introduction to Programming. A small chat web app with signup, login, a live password
 strength meter and a chat page. Plain HTML/CSS/JavaScript frontend and an Express backend.
-There is **no database in Stage 2**: users and messages are kept in memory (`backend/data/dummyData.js`),
-so everything created while the server runs is lost when it restarts.
+
 
 ## Run it
 
