@@ -1,159 +1,492 @@
-# Secure Chat: Milestone 2, Stage 2 (Web Component)
+# Secure Chat — Full-Stack Web Application
 
-KH4021SCN Introduction to Programming. A small chat web app with signup, login, a live password
-strength meter and a chat page. Plain HTML/CSS/JavaScript frontend and an Express backend.
+A secure, database-backed real-time-style chat application developed for **KH4021SCN — Introduction to Programming**, Web Development component.
 
+The project evolved across **Milestone 2 and Milestone 3**, progressing from a browser-based chat prototype into a full-stack application with PostgreSQL persistence, account authentication, role-based authorization, secure session establishment and encrypted message storage.
 
-## Run it
+Built with HTML5, CSS3, JavaScript, Node.js, Express and PostgreSQL.
 
-Requires Node.js 18 or newer.
+---
 
-```bash
-npm install
-npm start          # http://localhost:3000
-npm test           # runs all automated tests
-```
+## Overview
 
-If you see `Port 3000 is already in use`, another copy of the server is still running: close it, or use another port
-(`set PORT=3001 && npm start` on Windows Command Prompt).
+Secure Chat provides a browser-based messaging environment in which users can register, authenticate, exchange encrypted messages and interact according to their assigned permissions.
 
-Demo accounts (so you can log in straight away):
+The application follows a three-tier architecture:
 
-| Username | Password | Role |
-|---|---|---|
-| admin | `Admin@Secure2026` | admin |
-| mariam | `Mariam@Secure2026` | moderator |
-| omar | `Omar@Secure2026` | user |
+- **Frontend:** HTML, CSS and browser JavaScript provide the interface, user interactions, client-side validation and cryptographic operations.
+- **Backend:** Node.js and Express expose REST API endpoints, validate requests, authenticate users, enforce permissions and process messages.
+- **Database:** PostgreSQL persistently stores user accounts, password hashes, roles, permissions and encrypted messages.
 
-Or click **Sign up** and create your own account (role is always `user`).
+Unlike the initial Milestone 2 prototype, the completed Milestone 3 architecture uses PostgreSQL as its persistent data source rather than relying on hardcoded in-memory dummy users and messages.
 
-## Features
+## Key Features
 
-- **The key:** the signup strength meter is a brass key with one tooth per password rule. A tooth grows when its rule is met, and the key turns red, amber or green with the strength. On the login page the key cuts its teeth once when the page opens, shakes after a wrong password and slides into the lock after a correct one.
-- Rule checklist that ticks as you type (same order as the teeth)
-- Login with generic errors and a brute-force lock
-- Chat as a typographic log: grouped messages, a brass rule marks your own, day separators, a character counter, and **auto-refresh every 5 seconds** so other users' messages appear without reloading
-- Member list with roles; **light and dark theme** (remembered, follows your computer's setting the first time)
-- Responsive: on phones the key becomes a banner and the sidebar a top bar (Log out stays reachable)
-- Accessible: labels, `aria` hints, visible keyboard focus, reduced-motion support, WCAG AA contrast (tested)
+### User Interface
+- Login and account registration.
+- Interactive password-strength indicator with live rule validation.
+- Chat interface with message history and timestamps.
+- Automatic message refresh.
+- Member sidebar displaying usernames and roles.
+- Light and dark themes.
+- Responsive layouts for desktop and mobile screens.
+- Message grouping, date separators and character-count feedback.
+- Accessible form labels, keyboard focus indicators and reduced-motion support.
 
-## Pages
+### Authentication and Account Security
+- Account registration with server-side validation.
+- Password hashing using bcrypt.
+- JWT-based authentication.
+- Generic authentication errors to reduce username enumeration.
+- Temporary account lockout following repeated failed login attempts.
+- Protected API endpoints requiring valid authentication.
+- New registrations receive the standard user role rather than selecting their own privileges.
 
-| URL | What it is |
+### Role-Based Access Control
+
+The application implements three application-level roles:
+
+| Permission | User | Moderator | Admin |
+|---|:---:|:---:|:---:|
+| Send messages | ✓ | ✓ | ✓ |
+| Read message history | ✓ | ✓ | ✓ |
+| Delete messages | — | ✓ | ✓ |
+| Manage user roles | — | — | ✓ |
+| Administrative account management | — | — | ✓ |
+
+Authorization is enforced by backend middleware and database-backed permission checks. Hiding a button in the frontend is not treated as an authorization mechanism.
+
+### Secure Messaging
+- P-256 Elliptic Curve Diffie–Hellman (ECDH) key agreement.
+- HKDF-SHA256 key derivation.
+- AES-256-GCM authenticated encryption.
+- Random 12-byte initialization vectors.
+- Authentication tags for message integrity verification.
+- Separate server-side encryption key for messages stored in PostgreSQL.
+- Session ownership checks and session expiration.
+- Session-key destruction on logout.
+
+### Database and Persistence
+- PostgreSQL relational database.
+- Persistent user accounts and message history.
+- Separate roles and permissions tables.
+- Many-to-many role-permission relationships.
+- Foreign keys, unique constraints and indexes.
+- Parameterized SQL queries.
+- Encrypted message fields rather than plaintext message storage.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
 |---|---|
-| `/` (index.html) | Login |
-| `/signup.html` | Signup with live password strength meter |
-| `/chat.html` | Chat: message history, send box, users list with roles, Log out |
+| HTML5 | Page structure and semantic forms |
+| CSS3 | Styling, responsive layouts and themes |
+| JavaScript | Frontend behaviour and API communication |
+| Web Crypto API | Browser-side cryptographic operations |
+| Node.js | Server-side JavaScript runtime |
+| Express.js | HTTP server, middleware and REST API |
+| PostgreSQL | Persistent relational database |
+| `pg` | PostgreSQL connection pooling and queries |
+| bcrypt | Password hashing and verification |
+| JSON Web Tokens | Authentication and identity verification |
+| Node.js Crypto | Server-side cryptographic operations |
+| Node.js Test Runner | Automated testing |
 
-## Folder structure
+---
 
+## Architecture
+
+```text
+                 CLIENT
+        ┌──────────────────────┐
+        │   Browser Interface  │
+        │                      │
+        │ HTML / CSS / JS      │
+        │ Web Crypto API       │
+        └──────────┬───────────┘
+                   │
+             HTTP / JSON
+                   │
+                   ▼
+        ┌──────────────────────┐
+        │   Express Backend    │
+        │                      │
+        │ Authentication       │
+        │ JWT Verification     │
+        │ RBAC Middleware      │
+        │ Message Processing   │
+        │ Session Management   │
+        └──────────┬───────────┘
+                   │
+             Parameterized SQL
+                   │
+                   ▼
+        ┌──────────────────────┐
+        │     PostgreSQL       │
+        │                      │
+        │ Users                │
+        │ Roles                │
+        │ Permissions          │
+        │ Role Permissions     │
+        │ Encrypted Messages   │
+        └──────────────────────┘
 ```
-backend/
-  server.js                 Express app: JSON parsing (10kb limit), serves frontend, routes, error handler
-  routes/messages.js        GIVEN: GET/POST /api/messages (not modified)
-  routes/auth.js            password-strength, signup, login
-  routes/users.js           GET /api/users (sidebar list)
-  utils/passwordStrength.js checkPasswordStrength(): the backend rules
-  data/dummyData.js         dummy users and messages
-  db/db.js                  GIVEN: PostgreSQL guide for Stage 3 (unused)
-frontend/
-  index.html, signup.html, chat.html, css/style.css
-  fonts/                    Young Serif + Hanken Grotesk (self-hosted, SIL Open Font License, licence files included)
-  js/theme.js (light/dark), js/login.js, js/signup.js (strength meter + signup), js/chat.js (chat, refresh, logout)
-tests/                      automated tests (see below)
-docs/screenshots/           screenshots of every page (light, dark, phone) for your report
-REPORT_NOTES.md             requirement checklist, security table, unit test table for your report
+
+The browser never connects directly to PostgreSQL. All database operations are performed by the backend.
+
+---
+
+## Secure Message Processing
+
+The application uses two separate encryption layers.
+
+### 1. Session key establishment
+
+When an authenticated user opens the chat, the browser and server perform an ECDH key agreement using P-256 elliptic-curve keys.
+
+Both parties independently derive a shared AES key through HKDF-SHA256. The private keys and resulting shared session key are not transmitted.
+
+### 2. Message encryption
+
+Messages are encrypted using AES-256-GCM with a randomly generated 12-byte initialization vector.
+
+The encrypted payload contains the ciphertext, IV and authentication tag. The authentication tag allows the receiver to detect modifications to the encrypted message.
+
+### 3. Database storage
+
+The backend receives the encrypted client payload, decrypts it using the authenticated session key, validates the message and encrypts it again using a separate server-side storage key.
+
+PostgreSQL stores the encrypted message fields rather than plaintext message content.
+
+When history is requested, the backend decrypts the stored record and re-encrypts the message for the requesting user's active session.
+
+**Important:** Application-level encryption does not replace HTTPS. A production deployment must also protect transport-level traffic, tokens and other HTTP data using TLS.
+
+---
+
+## Database Design
+
+The PostgreSQL database uses a relational structure.
+
+| Table | Responsibility |
+|---|---|
+| `users` | Account information, password hashes and role assignments |
+| `roles` | Application roles |
+| `permissions` | Individual application permissions |
+| `role_permissions` | Many-to-many relationship between roles and permissions |
+| `messages` | Encrypted message records, sender references and timestamps |
+
+The design uses:
+
+- Primary keys to identify records.
+- Foreign keys to maintain referential integrity.
+- Unique constraints to prevent duplicate usernames.
+- Case-insensitive username uniqueness.
+- Indexes to support account lookups and message-history queries.
+
+Database configuration is provided through environment variables rather than embedded credentials.
+
+---
+
+## API Reference
+
+All API request and response bodies use JSON.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/signup` | Register a new account |
+| POST | `/api/auth/login` | Authenticate an account and issue a JWT |
+| POST | `/api/auth/password-strength` | Evaluate password strength |
+| GET | `/api/users` | Retrieve the member list |
+| PATCH | `/api/users/:id/role` | Change an account's application role, subject to authorization |
+| POST | `/api/session/handshake` | Establish a secure cryptographic session |
+| DELETE | `/api/session` | Destroy the authenticated session |
+| GET | `/api/messages` | Retrieve message history |
+| POST | `/api/messages` | Submit a message |
+| DELETE | `/api/messages/:id` | Delete a message, subject to permissions |
+
+Protected endpoints require a valid bearer token. Message operations also require an appropriate secure session.
+
+The server returns HTTP status codes to distinguish successful requests, validation failures, authentication failures, authorization failures and unexpected errors.
+
+---
+
+## Security Measures
+
+| Security concern | Implemented control |
+|---|---|
+| Password disclosure | bcrypt password hashing |
+| SQL injection | Parameterized PostgreSQL queries |
+| Authentication bypass | JWT verification middleware |
+| Privilege escalation | Backend-enforced permission checks |
+| Username enumeration | Generic invalid-credentials responses |
+| Brute-force login attempts | Temporary failed-login lockout |
+| Cross-site scripting | Safe DOM rendering using `textContent` |
+| Oversized requests | Express JSON body-size limit |
+| Message confidentiality | AES-256-GCM encryption |
+| Message tampering | GCM authentication-tag verification |
+| Session misuse | Session ownership and expiry checks |
+| Sensitive response headers | Security headers and API cache controls |
+
+Security controls are implemented on the server wherever they affect access to protected data or operations. Client-side validation is used for usability, not as a substitute for backend enforcement.
+
+---
+
+## Testing and Verification
+
+The project includes automated unit and integration tests.
+
+The integration suite covers:
+
+- Password hashes stored in PostgreSQL.
+- Role and permission assignments.
+- Successful and unsuccessful authentication.
+- SQL injection attempts.
+- Failed-login lockout.
+- Registration and password validation.
+- Missing and tampered JWTs.
+- Unauthorized administrative operations.
+- Secure session establishment and isolation.
+- Session destruction on logout.
+- Encrypted message persistence.
+- Message-history retrieval and decryption.
+- Tampered ciphertext and invalid message payloads.
+- Message pagination.
+- User-list data exposure.
+
+### Latest confirmed integration-test result
+
+```text
+tests 19
+pass  19
+fail  0
 ```
 
-## API documentation
+This result was obtained from the PostgreSQL-backed integration test run during development.
 
-All bodies are JSON. Errors always look like `{ "error": "message" }`.
+The project also includes unit tests and frontend checks. Test results should be regenerated against the final submitted source revision before being treated as the final release verification.
 
-| Method | URL | Body | Success | Errors |
-|---|---|---|---|---|
-| GET | `/api/messages` | optional `?limit=N` | 200 `{ count, messages }` | 400 bad limit |
-| POST | `/api/messages` | `{ sender, text }` | 201 `{ message }` | 400 invalid input, 404 unknown sender |
-| GET | `/api/users` | none | 200 `{ count, users: [{ id, username, role }] }` | none |
-| POST | `/api/auth/password-strength` | `{ password, username? }` | 200 `{ score, strength, feedback }` | 400 |
-| POST | `/api/auth/signup` | `{ username, password }` | 201 `{ user: { id, username, role } }` | 400 invalid username / weak password (with `feedback`), 409 username taken |
-| POST | `/api/auth/login` | `{ username, password }` | 200 `{ username, role }` | 400 missing fields, 401 `"invalid username or password"`, 429 too many failed attempts |
-| any | unknown `/api/...` | | | 404 `endpoint not found` |
-| any | body over 10kb | | | 413 `request body too large` |
+---
+
+## Project Structure
+
+```text
+secure-chat/
+│
+├── backend/
+│   ├── server.js
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── messages.js
+│   │   ├── users.js
+│   │   └── session.js
+│   │
+│   ├── middleware/
+│   │   ├── authentication
+│   │   └── role/permission checks
+│   │
+│   ├── crypto/
+│   │   └── secureChannel.js
+│   │
+│   ├── db/
+│   │   ├── db.js
+│   │   ├── schema.sql
+│   │   ├── seed.js
+│   │   └── migrations/
+│   │
+│   └── utils/
+│
+├── frontend/
+│   ├── index.html
+│   ├── signup.html
+│   ├── chat.html
+│   ├── css/
+│   ├── fonts/
+│   └── js/
+│
+├── tests/
+│   ├── unit tests
+│   ├── integration tests
+│   └── manual UI checks
+│
+├── docs/
+│   └── screenshots/
+│
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+The structure above is a functional overview; consult the repository for the exact filenames and test modules.
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+
+- Node.js 18 or newer.
+- npm.
+- PostgreSQL.
+- Git.
+
+### 1. Clone the repository
 
 ```bash
-curl -X POST localhost:3000/api/auth/password-strength -H "Content-Type: application/json" -d '{"password":"Tr0ub4dor&3x!"}'
-curl -X POST localhost:3000/api/auth/login -H "Content-Type: application/json" -d '{"username":"omar","password":"Omar@Secure2026"}'
+git clone <YOUR_REPOSITORY_URL>
+cd secure-chat
 ```
 
-## Password rules
+### 2. Install dependencies
 
-Each rule passed gives 1 point (score 0 to 5). The rules are a data table (`RULES`) in both `passwordStrength.js` and `signup.js`:
+```bash
+npm ci
+```
 
-1. at least 8 characters
-2. a lowercase letter
-3. an uppercase letter
-4. a digit
-5. a special character (anything that is not a letter, digit or space)
+### 3. Configure environment variables
 
-**Weak** if any of these is true: fewer than 8 characters, score 3 or less, the password is on a short list of very
-common passwords, or it contains the username (3+ letters, any letter case). Empty/spaces-only and
-more than 64 characters are also weak (hard limits).
-**Strong**: all 5 rules and 12 or more characters. **Medium**: everything else.
-Signup rejects **weak** passwords. The frontend (`signup.js`) and backend (`passwordStrength.js`) use the same rules,
-and `tests/parity.test.js` proves they give identical answers.
+Create a `.env` file in the project root using `.env.example` as a reference.
 
-Why: length and character variety make brute-force guessing much slower; the common-password and username checks
-stop the guesses an attacker tries first; the 64-character cap stops huge inputs.
+The configuration includes:
 
-## Security measures
+```env
+PORT=3000
 
-- **Backend validation** of every input (type, empty, length, format), even though the frontend also checks.
-- **Passwords are hashed** with salted `scrypt` (built into Node, no extra package); never stored or returned in plain text.
-  Comparison uses `timingSafeEqual`.
-- **Generic login error**: wrong password and unknown user return the identical 401, and both run a hash check so response time does not reveal which usernames exist.
-- **Role cannot be chosen by the client**: signup always creates role `user`.
-- **Security headers** on every response: Content-Security-Policy (only our own scripts/styles/images), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, API answers `no-store`, and no `X-Powered-By`. Written by hand in `server.js` (no `helmet` package) so it can be explained.
-- **XSS**: user content is displayed with `textContent`, never `innerHTML`.
-- **Request size limit** (10kb) and a generic 500 error (details only in the server log).
-- **Brute-force protection**: 5 wrong logins for the same IP + username block it for 15 minutes (429 + `Retry-After`). Unknown usernames are counted too, so the lock does not reveal which names exist.
-- Passwords are never put in `localStorage`; only the username is.
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=your_database
+DB_USER=your_postgres_user
+DB_PASSWORD=your_database_password
 
-## Tests and actual results
+JWT_SECRET=your_long_random_secret
+STORAGE_KEY=your_64_character_hex_key
+```
 
-Run `npm test` (Node's built-in test runner, no extra packages). Last run on Node v22: **148 tests, 148 passed, 0 failed** (line coverage of the whole project 98.7%).
+Use your actual database credentials and generate unique cryptographic secrets.
 
-| File | Tests | Passed | What it covers |
-|---|---|---|---|
-| `tests/passwordStrength.test.js` | 22 | 22 | weak / medium / strong, score, feedback, empty, only spaces, 64 vs 65 chars, 10 000 chars, non-text input, unicode |
-| `tests/api.test.js` | 35 | 35 | password-strength, signup (valid, duplicate, case, weak, wrong types, SQL/HTML in username, role injection), login (right/wrong password, unknown user, same 401, injection, long input), brute-force lockout (429), users list has no passwords |
-| `tests/messages.test.js` | 15 | 15 | the given GET/POST endpoints: ordering, `limit`, trimming, server-set id/time, 500/501 chars, unknown sender, wrong types, bad JSON, HTML stored as text |
-| `tests/parity.test.js` | 20 | 20 | frontend `evaluatePassword()` equals backend `checkPasswordStrength()` for 20 passwords |
-| `tests/server.test.js` | 12 | 12 | pages are served, API 404, 413 for oversized body, bad JSON, no hash/password in responses, security headers, no inline scripts/styles (CSP-safe), friendly message when the port is already in use |
-| `tests/contrast.test.js` | 44 | 44 | WCAG AA colour contrast in the light AND dark theme: 4.5:1 for text, 3:1 for input borders, focus rings and the key |
+**Never commit `.env` or real credentials to GitHub.**
 
-**Frontend check (optional, manual):** `tests/manual/ui-check.js` runs the real frontend scripts in jsdom against the running
-server (38 checks, all passed): strength key and rule checklist, mismatch and duplicate errors, generic login error,
-localStorage content, member list, message grouping, character counter, auto-refresh from another user (no duplicates),
-theme toggle, XSS payload shown as plain text, logout, and **no JavaScript errors on any page**.
-Run: `npm start`, then `npm install --no-save jsdom`, then `node tests/manual/ui-check.js`.
+### 4. Create the PostgreSQL database
 
-**Real browser check:** all pages were also opened in headless Chromium (desktop light, desktop dark, phone size) with the
-Content-Security-Policy enforced: 0 console errors, 0 CSP violations. Screenshots (10, light, dark, phone) are in `docs/screenshots/`.
-The self-hosted fonts were confirmed to load under the CSP.
-I have not tested on a physical phone or in Safari/Firefox.
+Create the database specified by `DB_NAME` in your environment configuration.
 
-## Changes to the given code (explained for the report)
+Open the database in pgAdmin or connect through `psql`, then execute:
 
-- `routes/messages.js` is **not modified**.
-- `server.js`: added a 413 response for oversized bodies (previously a 500) and `module.exports = app` with
-  `if (require.main === module)` around `listen`, so tests can start the real app.
-- `chat.js`: the starter fell back to user `omar`; it now redirects to the login page when nobody is logged in (and does not run the chat code), and adds logout, users list, auto-refresh, grouped messages, date separators and the character counter. It still uses only `GET/POST /api/messages` and `GET /api/users`.
-- `server.js` also gained the security headers (see above) and a short help message when port 3000 is already in use.
+```text
+backend/db/schema.sql
+```
 
-## Known limitations (Stage 2)
+The initial schema script may recreate existing tables. Use a fresh coursework database or take a backup before executing it against an existing database.
 
-- Data is in memory only; restart = new accounts and messages are lost (Stage 3 adds PostgreSQL).
-- `localStorage` only remembers the username for display. It is **not** real authentication: the server does not check a
-  session/token, and the given `POST /api/messages` trusts the `sender` field. Real sessions/tokens belong in Milestone 3.
-- The login lock is in memory (resets on restart, keyed by IP). Production would store it in the database and add CAPTCHA/MFA.
-- The common-password list has 40 entries; a real system would use a list of thousands.
+Apply any additional migrations included in `backend/db/migrations/` in the documented order.
+
+### 5. Seed initial accounts
+
+Run:
+
+```bash
+node backend/db/seed.js
+```
+
+This initializes the configured demonstration accounts and their application roles.
+
+Do not publish seed passwords or production credentials. Change or remove demonstration accounts before any real deployment.
+
+### 6. Start the application
+
+```bash
+npm start
+```
+
+Open:
+
+**http://localhost:3000**
+
+Use the Express server as the application entry point rather than opening the HTML files directly or serving them from an unrelated development server.
+
+---
+
+## Running Tests
+
+Run the unit test suite:
+
+```bash
+npm test
+```
+
+Run the PostgreSQL-backed integration suite:
+
+```bash
+npm run test:integration
+```
+
+The integration suite requires a reachable PostgreSQL service, correctly configured environment variables, an initialized schema and the required seeded test data.
+
+A database connection error must be diagnosed separately from an application authentication, authorization or schema error.
+
+---
+
+## Development Milestones
+
+### Milestone 2 — Web Application Development
+
+The initial implementation established the browser-based application:
+
+- HTML page structure and forms.
+- CSS layout, visual design and responsive behaviour.
+- JavaScript form handling and validation.
+- Login and registration interfaces.
+- Password-strength feedback.
+- Chat interface and message presentation.
+- Client/server communication through HTTP endpoints.
+
+### Milestone 3 — Database Integration and Security
+
+The project was extended into a persistent, authenticated application:
+
+- PostgreSQL database integration.
+- Relational database design and constraints.
+- bcrypt password hashing.
+- JWT authentication.
+- Role-based access control.
+- Secure session establishment using ECDH and HKDF.
+- AES-256-GCM message encryption.
+- Encrypted message persistence.
+- Session isolation and logout handling.
+- Database-backed integration testing.
+
+Together, these milestones demonstrate the progression from frontend development and basic backend communication to full-stack application architecture and security engineering.
+
+---
+
+## Limitations and Future Improvements
+
+The application is a university coursework project and is not presented as a production-ready messaging service.
+
+Potential improvements include:
+
+- HTTPS deployment and secure token-cookie configuration.
+- Persistent and distributed session management.
+- Centralized rate limiting.
+- Multi-factor authentication.
+- Security audit logging.
+- Automated database backups and recovery.
+- Formal key rotation and recovery procedures.
+- External security testing and penetration testing.
+- Broader browser and physical-device compatibility testing.
+- Production deployment monitoring.
+
+---
+
+## Academic Context
+
+**Module:** KH4021SCN — Introduction to Programming  
+**Component:** Web Development  
+**Project:** Secure Chat Web Application  
+**Milestones:** Milestone 2 and Milestone 3
+
+This project was developed as part of the university's programming coursework, combining frontend development, backend engineering, database design, authentication, authorization and applied cryptography.
+
